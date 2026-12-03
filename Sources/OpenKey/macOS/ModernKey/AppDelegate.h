@@ -34,9 +34,7 @@
 
 // MacKeyViet: dung cho giao dien cai dat moi
 -(void)onRestartEngine;
--(void)onConvertTool;
--(void)onAboutSelected;
--(void)openLegacySettingsTab:(NSInteger)tab;
+-(void)onOpenLog;
 -(NSString*)secureInputAppName;
 -(NSString*)secureInputAdviceFor:(NSString*)appName;
 @end

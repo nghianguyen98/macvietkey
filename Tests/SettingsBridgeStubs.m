@@ -7,7 +7,9 @@ int vSwitchKeyStatus = 0x7A000206;
 int vFreeMark, vCheckSpelling = 1, vUseModernOrthography, vRestoreIfWrongSpelling, vFixRecommendBrowser = 1;
 int vUseSmartSwitchKey = 1, vUpperCaseFirstChar, vTempOffSpelling, vAllowConsonantZFWJ, vRememberCode = 1;
 int vOtherLanguage = 1, vTempOffOpenKey, vSendKeyStepByStep, vFixChromiumBrowser, vPerformLayoutCompat;
-int stubSpellingChanged = 0;
+int vUseMacro, vUseMacroInEnglishMode, vAutoCapsMacro, vQuickTelex, vQuickStartConsonant, vQuickEndConsonant;
+int vShowIconOnDock;
+int stubSpellingChanged = 0, stubRunOnStartup = -1, stubDockIcon = -1;
 ViewController* viewController = nil;
 
 void OnSpellCheckingChanged(void) { stubSpellingChanged++; }
@@ -22,6 +24,11 @@ void OnSpellCheckingChanged(void) { stubSpellingChanged++; }
 - (void)onInputTypeSelectedIndex:(int)i { [[NSUserDefaults standardUserDefaults] setInteger:i forKey:@"InputType"]; }
 - (void)onCodeTableChanged:(int)i { [[NSUserDefaults standardUserDefaults] setInteger:i forKey:@"CodeTable"]; }
 - (NSString*)secureInputAppName { return nil; }
+- (void)setRunOnStartup:(BOOL)v { stubRunOnStartup = v; }
+- (void)setGrayIcon:(BOOL)v {}
+- (void)showIconOnDock:(BOOL)v { stubDockIcon = v; }
+- (void)onOpenLog {}
+- (void)setQuickConvertString {}
 - (NSString*)secureInputAdviceFor:(NSString*)a { return @""; }
 @end
 AppDelegate* appDelegate;

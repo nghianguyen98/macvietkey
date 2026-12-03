@@ -22,7 +22,11 @@ void OpenKeyReEnableTap(CGEventType reason);
 }
 #endif
 
+// Gui khi quyen Tro nang bi thu hoi trong luc bo go dang chay (event tap da duoc go).
+extern NSString* const MKVAccessibilityLostNotification;
+
 @interface OpenKeyManager : NSObject
++(BOOL)releaseTapIfPermissionLost;
 +(BOOL)isInited;
 +(BOOL)initEventTap;
 +(BOOL)stopEventTap;

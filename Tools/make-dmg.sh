@@ -11,7 +11,7 @@ ditto "$APP" "$STAGE/MacKeyViet.app"
 ln -s /Applications "$STAGE/Applications"
 cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 cat > "$STAGE/HUONG DAN CAI DAT.txt" <<TXT
-MacKeyViet $VERSION
+MacKeyViet $VERSION - Nghĩa Nguyễn
 
 1. Kéo MacKeyViet vào thư mục Applications.
 2. Mở MacKeyViet. Nếu macOS chặn: bấm Xong, vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật,

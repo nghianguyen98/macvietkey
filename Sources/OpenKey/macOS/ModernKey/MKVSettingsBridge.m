@@ -3,6 +3,7 @@
 //  MacKeyViet
 //
 
+#import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
 #import <Carbon/Carbon.h>
 #import "MKVSettingsBridge.h"
@@ -17,12 +18,20 @@ extern int vSwitchKeyStatus;
 extern int vFreeMark, vCheckSpelling, vUseModernOrthography, vRestoreIfWrongSpelling, vFixRecommendBrowser;
 extern int vUseSmartSwitchKey, vUpperCaseFirstChar, vTempOffSpelling, vAllowConsonantZFWJ, vRememberCode;
 extern int vOtherLanguage, vTempOffOpenKey, vSendKeyStepByStep, vFixChromiumBrowser, vPerformLayoutCompat;
+extern int vUseMacro, vUseMacroInEnglishMode, vAutoCapsMacro, vQuickTelex, vQuickStartConsonant, vQuickEndConsonant;
+extern int vShowIconOnDock;
 
 static int* MKVVariableForKey(NSString* key) {
     static NSDictionary<NSString*, NSValue*>* map;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         map = @{
+            @"UseMacro": [NSValue valueWithPointer:&vUseMacro],
+            @"UseMacroInEnglishMode": [NSValue valueWithPointer:&vUseMacroInEnglishMode],
+            @"vAutoCapsMacro": [NSValue valueWithPointer:&vAutoCapsMacro],
+            @"QuickTelex": [NSValue valueWithPointer:&vQuickTelex],
+            @"vQuickStartConsonant": [NSValue valueWithPointer:&vQuickStartConsonant],
+            @"vQuickEndConsonant": [NSValue valueWithPointer:&vQuickEndConsonant],
             @"FreeMark": [NSValue valueWithPointer:&vFreeMark],
             @"Spelling": [NSValue valueWithPointer:&vCheckSpelling],
             @"ModernOrthography": [NSValue valueWithPointer:&vUseModernOrthography],
@@ -122,10 +131,32 @@ static void MKVSaveSwitchKey(void) {
 + (NSString*)secureInputAdviceFor:(NSString*)app { return [appDelegate secureInputAdviceFor:app]; }
 + (void)restartEngine { [appDelegate onRestartEngine]; }
 
-+ (void)openLegacySettingsTab:(NSInteger)tab { [appDelegate openLegacySettingsTab:tab]; }
-+ (void)openMacroTable { [appDelegate onMacroSelected]; }
-+ (void)openConvertTool { [appDelegate onConvertTool]; }
-+ (void)openAbout { [appDelegate onAboutSelected]; }
+static void MKVStoreBool(NSString* key, BOOL value) {
+    [[NSUserDefaults standardUserDefaults] setInteger:value ? 1 : 0 forKey:key];
+}
+
++ (BOOL)runOnStartup { return [self boolForKey:@"RunOnStartup"]; }
++ (void)setRunOnStartup:(BOOL)value {
+    MKVStoreBool(@"RunOnStartup", value);
+    [appDelegate setRunOnStartup:value];
+}
++ (BOOL)showWindowOnStartup { return [self boolForKey:@"ShowUIOnStartup"]; }
++ (void)setShowWindowOnStartup:(BOOL)value { MKVStoreBool(@"ShowUIOnStartup", value); }
++ (BOOL)grayIcon { return [self boolForKey:@"GrayIcon"]; }
++ (void)setGrayIcon:(BOOL)value {
+    MKVStoreBool(@"GrayIcon", value);
+    [appDelegate setGrayIcon:value];
+}
++ (BOOL)showDockIcon { return [self boolForKey:@"vShowIconOnDock"]; }
++ (void)setShowDockIcon:(BOOL)value {
+    MKVStoreBool(@"vShowIconOnDock", value);
+    vShowIconOnDock = value ? 1 : 0;
+    [appDelegate showIconOnDock:value];
+}
++ (void)openLog { [appDelegate onOpenLog]; }
++ (void)openAccessibilitySettings {
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"]];
+}
 + (void)restoreDefaults {
     [appDelegate loadDefaultConfig];
     [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"ShowUIOnStartup"];

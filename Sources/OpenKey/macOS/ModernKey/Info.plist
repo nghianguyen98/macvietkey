@@ -33,7 +33,7 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>MacKeyViet cần quyền này để gõ tiếng Việt.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>MacKeyViet (fork of OpenKey © 2019 Tuyen Mai) - GPL-3.0</string>
+	<string>© 2026 Nghĩa Nguyễn. Fork of OpenKey © 2019 Tuyen Mai - GPL-3.0</string>
 	<key>NSMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSPrincipalClass</key>

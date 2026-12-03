@@ -46,6 +46,8 @@
 		A534F32629D8B78100296F25 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23874B0F220160A500000BC8 /* Carbon.framework */; };
 		4D4B56000000000000001001 /* MKVSettingsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 4D4B56000000000000000001 /* MKVSettingsBridge.m */; };
 		4D4B56000000000000001003 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4B56000000000000000003 /* SettingsWindow.swift */; };
+		4D4B56000000000000001010 /* MKVToolsBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4D4B56000000000000000010 /* MKVToolsBridge.mm */; };
+		4D4B56000000000000001012 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4B56000000000000000012 /* SettingsPages.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -140,6 +142,9 @@
 		4D4B56000000000000000002 /* MKVSettingsBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MKVSettingsBridge.h"; sourceTree = "<group>"; };
 		4D4B56000000000000000003 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsWindow.swift"; sourceTree = "<group>"; };
 		4D4B56000000000000000004 /* MacKeyViet-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MacKeyViet-Bridging-Header.h"; sourceTree = "<group>"; };
+		4D4B56000000000000000010 /* MKVToolsBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = "MKVToolsBridge.mm"; sourceTree = "<group>"; };
+		4D4B56000000000000000011 /* MKVToolsBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MKVToolsBridge.h"; sourceTree = "<group>"; };
+		4D4B56000000000000000012 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsPages.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -221,6 +226,9 @@
 				232EDA6521F1B33F0085D362 /* ModernKey.entitlements */,
 				2389467E21FDDC3F0030A13B /* OpenKeyManager.h */,
 				2389467C21FDDB920030A13B /* OpenKeyManager.m */,
+				4D4B56000000000000000012 /* SettingsPages.swift */,
+				4D4B56000000000000000011 /* MKVToolsBridge.h */,
+				4D4B56000000000000000010 /* MKVToolsBridge.mm */,
 				4D4B56000000000000000001 /* MKVSettingsBridge.m */,
 				4D4B56000000000000000002 /* MKVSettingsBridge.h */,
 				4D4B56000000000000000003 /* SettingsWindow.swift */,
@@ -429,6 +437,8 @@
 				233C4A70231F937900DD7052 /* ConvertTool.cpp in Sources */,
 				23136D92231FBD49000764E6 /* ConvertToolViewController.mm in Sources */,
 				232EDA5921F1B33E0085D362 /* AppDelegate.m in Sources */,
+				4D4B56000000000000001012 /* SettingsPages.swift in Sources */,
+				4D4B56000000000000001010 /* MKVToolsBridge.mm in Sources */,
 				4D4B56000000000000001001 /* MKVSettingsBridge.m in Sources */,
 				4D4B56000000000000001003 /* SettingsWindow.swift in Sources */,
 			);
@@ -587,7 +597,7 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "ModernKey/MacKeyViet-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 52;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = "";
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = ModernKey/Info.plist;
@@ -596,7 +606,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.4.0;
+				MARKETING_VERSION = 3.5.1;
 				OTHER_LDFLAGS = (
 					"-lc++",
 					"-framework",
@@ -620,7 +630,7 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "ModernKey/MacKeyViet-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 52;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = "";
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = ModernKey/Info.plist;
@@ -629,7 +639,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.4.0;
+				MARKETING_VERSION = 3.5.1;
 				OTHER_LDFLAGS = (
 					"-lc++",
 					"-framework",

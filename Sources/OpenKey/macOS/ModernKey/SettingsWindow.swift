@@ -6,14 +6,15 @@
 import AppKit
 import SwiftUI
 
-private let accent = Color(.sRGB, red: 0xC8 / 255.0, green: 0x1E / 255.0, blue: 0x2B / 255.0, opacity: 1)
+let accent = Color(.sRGB, red: 0xC8 / 255.0, green: 0x1E / 255.0, blue: 0x2B / 255.0, opacity: 1)
 private let gold = Color(.sRGB, red: 1.0, green: 0xD6 / 255.0, blue: 0x5A / 255.0, opacity: 1)
 
 // MARK: - Du lieu
 
 final class SettingsModel: ObservableObject {
     @Published private(set) var revision = 0
-    @Published var recordingKey = false
+    @Published var recording: HotKeyTarget?
+    @Published var page: SettingsPage = .typing
     private var timer: Timer?
     private var keyMonitor: Any?
     private var lastSnapshot = ""
@@ -46,7 +47,9 @@ final class SettingsModel: ObservableObject {
         let keys = ["FreeMark", "Spelling", "ModernOrthography", "RestoreIfInvalidWord", "FixRecommendBrowser",
                     "UseSmartSwitchKey", "UpperCaseFirstChar", "vTempOffSpelling", "vAllowConsonantZFWJ",
                     "vRememberCode", "vOtherLanguage", "vTempOffOpenKey", "SendKeyStepByStep",
-                    "vFixChromiumBrowser", "vPerformLayoutCompat"]
+                    "vFixChromiumBrowser", "vPerformLayoutCompat", "UseMacro", "UseMacroInEnglishMode",
+                    "vAutoCapsMacro", "QuickTelex", "vQuickStartConsonant", "vQuickEndConsonant",
+                    "RunOnStartup", "ShowUIOnStartup", "GrayIcon", "vShowIconOnDock"]
         let flags = keys.map { MKVSettingsBridge.bool(forKey: $0) ? "1" : "0" }.joined()
         let modifiers = [0x100, 0x200, 0x400, 0x800, 0x8000]
             .map { MKVSettingsBridge.switchKeyHasFlag($0) ? "1" : "0" }.joined()
@@ -79,23 +82,23 @@ final class SettingsModel: ObservableObject {
                 set: { MKVSettingsBridge.codeTable = $0; self.refresh() })
     }
 
-    // Bam phim moi cho phim chuyen. Delete: bo phim ky tu. Esc: huy.
-    func startRecording() {
+    // Bam phim moi cho phim tat. Delete: bo phim ky tu. Esc: huy.
+    func startRecording(_ target: HotKeyTarget) {
         stopRecording()
-        recordingKey = true
+        recording = target
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self else { return event }
             switch event.keyCode {
             case 53:
                 break
             case 51, 117:
-                MKVSettingsBridge.clearSwitchKey()
+                target.clear()
             case 49:
-                MKVSettingsBridge.setSwitchKeyCode(49, character: 49)
+                target.set(keyCode: 49, character: 49)
             default:
                 guard let scalar = event.charactersIgnoringModifiers?.lowercased().unicodeScalars.first,
                       scalar.value > 32, scalar.value < 127 else { return nil }
-                MKVSettingsBridge.setSwitchKeyCode(event.keyCode, character: UInt16(scalar.value))
+                target.set(keyCode: event.keyCode, character: UInt16(scalar.value))
             }
             self.stopRecording()
             self.refresh()
@@ -106,13 +109,67 @@ final class SettingsModel: ObservableObject {
     func stopRecording() {
         if let monitor = keyMonitor { NSEvent.removeMonitor(monitor) }
         keyMonitor = nil
-        recordingKey = false
+        recording = nil
+    }
+}
+
+// MARK: - Phim tat
+
+enum HotKeyTarget {
+    case language, convert
+
+    func hasFlag(_ flag: Int) -> Bool {
+        self == .language ? MKVSettingsBridge.switchKeyHasFlag(flag) : MKVToolsBridge.convertHotKeyHasFlag(flag)
+    }
+    func setFlag(_ flag: Int, _ on: Bool) {
+        if self == .language { MKVSettingsBridge.setSwitchKeyFlag(flag, on: on) }
+        else { MKVToolsBridge.setConvertHotKeyFlag(flag, on: on) }
+    }
+    var keyName: String {
+        self == .language ? MKVSettingsBridge.switchKeyName : MKVToolsBridge.convertHotKeyName
+    }
+    func set(keyCode: UInt16, character: UInt16) {
+        if self == .language { MKVSettingsBridge.setSwitchKeyCode(keyCode, character: character) }
+        else { MKVToolsBridge.setConvertHotKeyCode(keyCode, character: character) }
+    }
+    func clear() {
+        if self == .language { MKVSettingsBridge.clearSwitchKey() }
+        else { MKVToolsBridge.clearConvertHotKey() }
+    }
+}
+
+struct HotKeyField: View {
+    @ObservedObject var model: SettingsModel
+    var target: HotKeyTarget
+
+    var body: some View {
+        let recording = model.recording == target
+        HStack(spacing: 4) {
+            cap("⌃", "Control", 0x100)
+            cap("⌥", "Option", 0x200)
+            cap("⌘", "Command", 0x400)
+            cap("⇧", "Shift", 0x800)
+            Button { recording ? model.stopRecording() : model.startRecording(target) } label: {
+                Text(recording ? "Gõ phím…" : (target.keyName.isEmpty ? "Không" : target.keyName))
+                    .font(.system(size: 12, design: .monospaced))
+                    .frame(minWidth: 58, minHeight: 24)
+                    .overlay(RoundedRectangle(cornerRadius: 6)
+                        .strokeBorder(recording ? accent : Color.primary.opacity(0.2)))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func cap(_ symbol: String, _ name: String, _ flag: Int) -> some View {
+        KeyCap(symbol: symbol, name: name,
+               isOn: Binding(get: { target.hasFlag(flag) }, set: { target.setFlag(flag, $0); model.refresh() }))
     }
 }
 
 // MARK: - Thanh phan
 
-private struct Card<Content: View>: View {
+struct Card<Content: View>: View {
     var title: String?
     @ViewBuilder var content: Content
 
@@ -128,7 +185,7 @@ private struct Card<Content: View>: View {
     }
 }
 
-private struct Row<Control: View>: View {
+struct Row<Control: View>: View {
     var title: String
     var detail: String? = nil
     var divider = true
@@ -154,7 +211,7 @@ private struct Row<Control: View>: View {
     }
 }
 
-private struct SwitchRow: View {
+struct SwitchRow: View {
     var title: String
     var detail: String? = nil
     var divider = true
@@ -167,7 +224,7 @@ private struct SwitchRow: View {
     }
 }
 
-private struct KeyCap: View {
+struct KeyCap: View {
     var symbol: String
     var name: String
     @Binding var isOn: Bool
@@ -186,7 +243,7 @@ private struct KeyCap: View {
     }
 }
 
-private struct StatusCard: View {
+struct StatusCard: View {
     @ObservedObject var model: SettingsModel
 
     private var state: (text: String, color: Color, icon: String, advice: String?) {
@@ -268,21 +325,7 @@ struct TypingPage: View {
                     .labelsHidden().fixedSize()
                 }
                 Row(title: "Phím chuyển Việt/Anh", detail: "Bấm ô phím rồi gõ phím mới. Delete để chỉ dùng phím bổ trợ.") {
-                    HStack(spacing: 4) {
-                        KeyCap(symbol: "⌃", name: "Control", isOn: model.flag(0x100))
-                        KeyCap(symbol: "⌥", name: "Option", isOn: model.flag(0x200))
-                        KeyCap(symbol: "⌘", name: "Command", isOn: model.flag(0x400))
-                        KeyCap(symbol: "⇧", name: "Shift", isOn: model.flag(0x800))
-                        Button { model.recordingKey ? model.stopRecording() : model.startRecording() } label: {
-                            Text(model.recordingKey ? "Gõ phím…" : (MKVSettingsBridge.switchKeyName.isEmpty ? "Không" : MKVSettingsBridge.switchKeyName))
-                                .font(.system(size: 12, design: .monospaced))
-                                .frame(minWidth: 58, minHeight: 24)
-                                .overlay(RoundedRectangle(cornerRadius: 6)
-                                    .strokeBorder(model.recordingKey ? accent : Color.primary.opacity(0.2)))
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    HotKeyField(model: model, target: .language)
                 }
                 SwitchRow(title: "Kêu beep khi chuyển", divider: false, isOn: model.flag(0x8000))
             }
@@ -324,10 +367,32 @@ struct TypingPage: View {
 
 // MARK: - Khung cua so
 
+enum SettingsPage: Int, CaseIterable {
+    case typing, macro, convert, system, about
+
+    var title: String {
+        switch self {
+        case .typing: return "Bộ gõ"
+        case .macro: return "Gõ tắt"
+        case .convert: return "Chuyển mã"
+        case .system: return "Hệ thống"
+        case .about: return "Giới thiệu"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .typing: return "keyboard"
+        case .macro: return "text.badge.plus"
+        case .convert: return "arrow.left.arrow.right"
+        case .system: return "gearshape"
+        case .about: return "info.circle"
+        }
+    }
+}
+
 struct SettingsRootView: View {
     @ObservedObject var model: SettingsModel
     var scrolls = true
-    @State private var confirmReset = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -335,9 +400,9 @@ struct SettingsRootView: View {
             Divider()
             Group {
                 if scrolls {
-                    ScrollView { TypingPage(model: model).padding(20) }
+                    ScrollView { page.padding(20) }.id(model.page)
                 } else {
-                    TypingPage(model: model).padding(20)
+                    page.padding(20)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -347,18 +412,22 @@ struct SettingsRootView: View {
         .font(.system(size: 13))
     }
 
+    @ViewBuilder private var page: some View {
+        switch model.page {
+        case .typing: TypingPage(model: model)
+        case .macro: MacroPage(model: model)
+        case .convert: ConvertPage(model: model)
+        case .system: SystemPage(model: model)
+        case .about: AboutPage()
+        }
+    }
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 3) {
-            item("Bộ gõ", "keyboard", selected: true) {}
-            item("Gõ tắt", "text.badge.plus", external: true) { MKVSettingsBridge.openLegacySettingsTab(1) }
-            item("Bảng gõ tắt", "tablecells", external: true) { MKVSettingsBridge.openMacroTable() }
-            item("Chuyển mã", "arrow.left.arrow.right", external: true) { MKVSettingsBridge.openConvertTool() }
-            item("Hệ thống", "gearshape", external: true) { MKVSettingsBridge.openLegacySettingsTab(2) }
-            item("Giới thiệu", "info.circle", external: true) { MKVSettingsBridge.openAbout() }
+            ForEach(SettingsPage.allCases, id: \.self) { item($0) }
             Spacer()
-            Button("Khôi phục mặc định…") { confirmReset = true }
-                .buttonStyle(.link).font(.system(size: 12))
             Text(MKVSettingsBridge.versionString).font(.system(size: 11)).foregroundColor(.secondary)
+            Text("© 2026 Nghĩa Nguyễn").font(.system(size: 11)).foregroundColor(.secondary)
         }
         .padding(.horizontal, 10)
         .padding(.top, 44)
@@ -366,20 +435,18 @@ struct SettingsRootView: View {
         .frame(width: 180, alignment: .leading)
         .frame(maxHeight: .infinity)
         .background(ZStack { Color(nsColor: .windowBackgroundColor); Color.primary.opacity(0.045) })
-        .alert("Thiết lập lại cấu hình mặc định?", isPresented: $confirmReset) {
-            Button("Thiết lập lại", role: .destructive) { MKVSettingsBridge.restoreDefaults(); model.refresh() }
-            Button("Hủy", role: .cancel) {}
-        }
     }
 
-    private func item(_ title: String, _ icon: String, selected: Bool = false, external: Bool = false,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func item(_ page: SettingsPage) -> some View {
+        let selected = model.page == page
+        return Button {
+            model.stopRecording()
+            model.page = page
+        } label: {
             HStack(spacing: 8) {
-                Image(systemName: icon).frame(width: 18)
-                Text(title)
+                Image(systemName: page.icon).frame(width: 18)
+                Text(page.title)
                 Spacer()
-                if external { Image(systemName: "arrow.up.forward").font(.system(size: 9)).opacity(0.45) }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -388,7 +455,7 @@ struct SettingsRootView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(external ? "Mở trong cửa sổ cũ" : "")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -397,6 +464,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     @objc static let shared = SettingsWindowController()
     private let model = SettingsModel()
     private var window: NSWindow?
+
+    @objc func showPage(_ index: Int) {
+        model.page = SettingsPage(rawValue: index) ?? .typing
+        show()
+    }
 
     @objc func show() {
         if window == nil {

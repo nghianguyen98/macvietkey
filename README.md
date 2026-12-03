@@ -1,6 +1,6 @@
 # MacKeyViet
 
-Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
+Bộ gõ tiếng Việt cho macOS của **Nghĩa Nguyễn**, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
 Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)).
 
 ## Tải về và cài
@@ -16,11 +16,13 @@ Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)).
 **Cập nhật từ bản cũ:** thoát app, kéo bản mới đè lên, chạy
 `tccutil reset Accessibility local.mackeyviet.MacKeyViet` trong Terminal rồi cấp lại quyền Trợ năng.
 
-- Phiên bản hiện tại: **3.4.0** (build 52)
+- Phiên bản hiện tại: **3.5.1** (build 55)
 - Yêu cầu: macOS 13 trở lên. Đã dùng trên macOS 27, MacBook M4; build bằng Xcode 27.2
 - Chi tiết thay đổi theo phiên bản: [MACKEYVIET.md](MACKEYVIET.md)
 
-![Cửa sổ cài đặt (ảnh dựng thử với dữ liệu giả)](Tools/settings-preview.png)
+![Trang Bộ gõ (ảnh dựng thử)](Tools/settings-preview.png)
+
+![Các trang còn lại (ảnh dựng thử)](Tools/settings-pages.png)
 
 ## Tự build từ mã nguồn
 
@@ -61,8 +63,8 @@ Nhật ký chẩn đoán: `~/Library/Logs/MacKeyViet.log`.
 sh Tests/run.sh
 ```
 
-Gồm test engine Telex/VNI (có AddressSanitizer), logic cảnh báo Secure Input và cầu nối cài đặt.
-Chưa có test cho gõ tắt, các bảng mã ngoài Unicode và Simple Telex.
+Gồm test engine Telex/VNI (có AddressSanitizer), logic cảnh báo Secure Input, cầu nối cài đặt, bảng gõ tắt
+và chuyển mã. Chưa có test cho việc bung gõ tắt khi đang gõ, các bảng mã cũ và Simple Telex.
 
 ## Cấu trúc
 
@@ -70,8 +72,8 @@ Chưa có test cho gõ tắt, các bảng mã ngoài Unicode và Simple Telex.
 |---|---|
 | `Sources/OpenKey/engine` | Engine gõ (C++) |
 | `Sources/OpenKey/macOS/ModernKey` | App macOS (ObjC/ObjC++, SwiftUI) |
-| `.../ModernKey/SettingsWindow.swift` | Cửa sổ cài đặt mới |
-| `.../ModernKey/MKVSettingsBridge.*` | Cầu nối SwiftUI với cài đặt và engine |
+| `.../ModernKey/Settings*.swift` | Cửa sổ cài đặt |
+| `.../ModernKey/MKV*Bridge.*` | Cầu nối SwiftUI với cài đặt và engine |
 | `.../ModernKey/MKVSecureInputPolicy.h` | Quy tắc cảnh báo Secure Input |
 | `Tests/` | Test |
 | `Tools/build.sh` | Build Release |
@@ -80,8 +82,7 @@ Chưa có test cho gõ tắt, các bảng mã ngoài Unicode và Simple Telex.
 
 ## Việc còn lại
 
-- Đợt 2 giao diện: chuyển các trang Gõ tắt, Bảng gõ tắt, Chuyển mã, Hệ thống, Giới thiệu sang SwiftUI
-  (hiện vẫn mở cửa sổ cũ).
-- Đợt 3: trang quản lý chế độ gõ theo ứng dụng, màn hình hướng dẫn cấp quyền lần đầu.
+- Gỡ code và storyboard của các cửa sổ cũ (không còn được mở).
+- Thêm trang quản lý chế độ gõ theo ứng dụng, màn hình hướng dẫn cấp quyền lần đầu.
 - Ý tưởng khác: nhập cài đặt từ OpenKey cũ, sao lưu và khôi phục cài đặt.
 - Chưa kiểm chứng trên app thật: cảnh báo và thông báo Secure Input; một số thao tác ở cửa sổ cài đặt mới.

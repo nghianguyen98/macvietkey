@@ -32,11 +32,13 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSString*)secureInputAdviceFor:(NSString*)app;
 + (void)restartEngine;
 
-// Cac trang chua chuyen sang giao dien moi
-+ (void)openLegacySettingsTab:(NSInteger)tab;   // 1: Go tat, 2: He thong
-+ (void)openMacroTable;
-+ (void)openConvertTool;
-+ (void)openAbout;
+// He thong
+@property (class, nonatomic) BOOL runOnStartup;
+@property (class, nonatomic) BOOL showWindowOnStartup;
+@property (class, nonatomic) BOOL grayIcon;
+@property (class, nonatomic) BOOL showDockIcon;
++ (void)openLog;
++ (void)openAccessibilitySettings;
 + (void)restoreDefaults;
 
 @property (class, nonatomic, readonly) NSString* versionString;

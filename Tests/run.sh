@@ -16,3 +16,10 @@ clang -fobjc-arc -g -Wno-incomplete-implementation -I"$APPSRC" "$APPSRC/MKVSetti
     "$ROOT/Tests/SettingsBridgeTests.m" -framework Cocoa -framework ApplicationServices -framework Carbon \
     -o "$OUT/mkv_bridge_tests"
 "$OUT/mkv_bridge_tests"
+(cd "$OUT" && clang++ -std=c++17 -fobjc-arc -g -Wno-deprecated-declarations -Wno-incomplete-implementation \
+    -I"$ENGINE" -I"$APPSRC" "$ENGINE"/*.cpp "$APPSRC/MKVToolsBridge.mm" "$ROOT/Tests/ToolsBridgeTests.mm" \
+    -framework Cocoa -framework Carbon -o mkv_tools_tests)
+"$OUT/mkv_tools_tests"
+clang -fobjc-arc -g -Wno-deprecated-declarations -I"$APPSRC" "$APPSRC/OpenKeyManager.m" "$ROOT/Tests/PermissionTests.m" \
+    -framework Cocoa -framework ApplicationServices -o "$OUT/mkv_permission_tests"
+CFFIXED_USER_HOME="$OUT/home" sh -c 'mkdir -p "$CFFIXED_USER_HOME/Library/Logs" && "$0"' "$OUT/mkv_permission_tests"

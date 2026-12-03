@@ -3,6 +3,22 @@
 Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
 Giấy phép: **GPL-3.0** (giống bản gốc). Bộ gõ (engine Telex/VNI, bảng mã, gõ tắt) được giữ nguyên.
 
+## Phiên bản 3.5.1
+
+- Khi quyền Trợ năng bị thu hồi lúc app đang chạy, app gỡ event tap và hiện lại hướng dẫn cấp quyền,
+  thay vì liên tục bật lại (có thể làm khựng bàn phím và chuột).
+
+## Phiên bản 3.5.0: toàn bộ cài đặt trong một cửa sổ
+
+- Các trang **Gõ tắt** (gồm cả bảng gõ tắt), **Chuyển mã**, **Hệ thống**, **Giới thiệu** hiện ngay trong cửa sổ
+  mới; không còn bật cửa sổ cũ. Các mục tương ứng trên menu cũng mở đúng trang đó.
+- Thêm `MKVToolsBridge` và `SettingsPages.swift`, kèm test cho bảng gõ tắt và chuyển mã.
+- Sửa: nút đổi chiều bảng mã nay được lưu lại.
+
+## Phiên bản 3.4.1
+
+- Ghi tên người phát triển **Nghĩa Nguyễn** trong cửa sổ Giới thiệu, cửa sổ cài đặt và thông tin bản quyền.
+
 ## Đóng gói
 
 `sh Tools/make-dmg.sh` tạo `dist/MacKeyViet.dmg` (universal, ký ad-hoc, chưa công chứng).

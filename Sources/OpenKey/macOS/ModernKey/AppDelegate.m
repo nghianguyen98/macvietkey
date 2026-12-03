@@ -72,7 +72,6 @@ extern bool convertToolDontAlertWhenCompleted;
 #define MKV_STATUS_ITEM_NAME @"MacKeyVietStatusItem"
 // Mau nhan cua giao dien moi (do Viet)
 static NSColor* MKVAccent(void) { return [NSColor colorWithSRGBRed:0xE5/255.0 green:0x33/255.0 blue:0x3F/255.0 alpha:1.0]; }
-static NSColor* MKVBackground(void) { return [NSColor colorWithSRGBRed:0x0E/255.0 green:0x0F/255.0 blue:0x13/255.0 alpha:1.0]; }
 
 // Ve bieu tuong "Vi"/"En" tren thanh menu, cung bang mau voi logo.
 // "Vi": o do chuyen sac, chu vang. "En": o vien don sac, tu doi mau theo thanh menu.
@@ -112,14 +111,6 @@ static NSImage* MKVBadgeImage(NSString* text, BOOL vietnamese, BOOL asTemplate) 
     }];
     [img setTemplate:isTemplate];
     return img;
-}
-
-// Ap giao dien toi cho cac cua so cua app
-static void MKVStyleWindow(NSWindow* w) {
-    if (w == nil) return;
-    w.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
-    w.backgroundColor = MKVBackground();
-    w.titlebarAppearsTransparent = YES;
 }
 
 // Dua app len truoc (API moi tu macOS 14)
@@ -215,10 +206,6 @@ static NSImage* MKVSymbol(NSString* name) {
 }
 
 @implementation AppDelegate {
-    NSWindowController *_mainWC;
-    NSWindowController *_macroWC;
-    NSWindowController *_convertWC;
-    NSWindowController *_aboutWC;
     
     NSStatusItem *statusItem;
     NSTimer *_secureTimer;
@@ -709,15 +696,7 @@ static NSImage* MKVSymbol(NSString* name) {
 }
 
 -(void)onConvertTool {
-    if (_convertWC == nil) {
-        _convertWC = [[NSStoryboard storyboardWithName:@"Main" bundle:nil] instantiateControllerWithIdentifier:@"ConvertWindow"];
-    }
-    //[OpenKeyManager showDockIcon:YES];
-    if ([_convertWC.window isVisible])
-        return;
-    MKVStyleWindow(_convertWC.window);
-    [_convertWC.window makeKeyAndOrderFront:nil];
-    [_convertWC.window setLevel:NSFloatingWindowLevel];
+    [[MKVSettingsWindowController shared] showPage:2];
 }
 
 -(void)onQuickConvert {
@@ -742,42 +721,12 @@ static NSImage* MKVSymbol(NSString* name) {
     return MKVSecureInputAdvice(appName);
 }
 
-// Cua so cai dat cu, cho cac trang chua chuyen sang giao dien moi.
--(void)openLegacySettingsTab:(NSInteger)tab {
-    if (_mainWC == nil) {
-        _mainWC = [[NSStoryboard storyboardWithName:@"Main" bundle:nil] instantiateControllerWithIdentifier:@"OpenKey"];
-    }
-    MKVStyleWindow(_mainWC.window);
-    [(ViewController*)_mainWC.contentViewController showTab:tab];
-    MKVActivateApp();
-    [_mainWC.window makeKeyAndOrderFront:nil];
-    [_mainWC.window setLevel:NSFloatingWindowLevel];
-}
-
 -(void) onMacroSelected {
-    if (_macroWC == nil) {
-        _macroWC = [[NSStoryboard storyboardWithName:@"Main" bundle:nil] instantiateControllerWithIdentifier:@"MacroWindow"];
-    }
-    //[OpenKeyManager showDockIcon:YES];
-    if ([_macroWC.window isVisible])
-        return;
-    
-    MKVStyleWindow(_macroWC.window);
-    [_macroWC.window makeKeyAndOrderFront:nil];
-    [_macroWC.window setLevel:NSFloatingWindowLevel];
+    [[MKVSettingsWindowController shared] showPage:1];
 }
 
 -(void) onAboutSelected {
-    if (_aboutWC == nil) {
-        _aboutWC = [[NSStoryboard storyboardWithName:@"Main" bundle:nil] instantiateControllerWithIdentifier:@"AboutWindow"];
-    }
-    //[OpenKeyManager showDockIcon:YES];
-    if ([_aboutWC.window isVisible])
-        return;
-
-    MKVStyleWindow(_aboutWC.window);
-    [_aboutWC.window makeKeyAndOrderFront:nil];
-    [_aboutWC.window setLevel:NSFloatingWindowLevel];
+    [[MKVSettingsWindowController shared] showPage:4];
 }
 
 #pragma mark -Short key event
@@ -883,7 +832,16 @@ static NSImage* MKVSymbol(NSString* name) {
     }
 }
 
+// Quyen Tro nang bi thu hoi khi dang chay: hien lai huong dan cap quyen.
+-(void)accessibilityLost:(NSNotification*)note {
+    // afterDelay: khong chay hop thoai modal ngay trong timer/khoi lenh vua gui thong bao
+    [self performSelector:@selector(askPermission) withObject:nil afterDelay:0];
+}
+
 -(void)registerSupportedNotification {
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(accessibilityLost:)
+                                                 name:MKVAccessibilityLostNotification object:nil];
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver: self
                                                            selector: @selector(receiveWakeNote:)
                                                                name: NSWorkspaceDidWakeNotification object: NULL];

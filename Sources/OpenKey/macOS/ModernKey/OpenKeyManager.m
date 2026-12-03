@@ -26,6 +26,7 @@ extern NSString* ConvertUtil(NSString* str);
 
 }
 static BOOL _isInited = NO;
+NSString* const MKVAccessibilityLostNotification = @"MKVAccessibilityLost";
 
 static CFMachPortRef      eventTap;
 static CGEventMask        eventMask;
@@ -78,6 +79,14 @@ void OpenKeyReEnableTap(CGEventType reason) {
     MKVLog(@"Event tap bi macOS tat (ly do=%@), dang bat lai. Tong so lan: %lu",
            reason == kCGEventTapDisabledByTimeout ? @"timeout" : @"user input",
            (unsigned long)_tapDisabledCount);
+    // Mat quyen Tro nang ma van bat lai tap thi macOS tat tiep, lap lai va co the lam khung
+    // ban phim/chuot. Khi do khong bat lai, ma go tap sau khi ham bat phim tra ve.
+    if (!AXIsProcessTrusted()) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [OpenKeyManager releaseTapIfPermissionLost];
+        });
+        return;
+    }
     if (eventTap) {
         CGEventTapEnable(eventTap, true);
     }
@@ -147,6 +156,14 @@ void OpenKeyReEnableTap(CGEventType reason) {
     return YES;
 }
 
++(BOOL)releaseTapIfPermissionLost {
+    if (!_isInited || AXIsProcessTrusted()) return NO;
+    MKVLog(@"Mat quyen Tro nang trong luc dang chay: go event tap, cho cap lai quyen.");
+    [self stopEventTap];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MKVAccessibilityLostNotification object:nil];
+    return YES;
+}
+
 /* Tao lai hoan toan event tap (dung cho menu "Khoi dong lai bo go" va watchdog). */
 +(BOOL)restartEventTap {
     MKVLog(@"Khoi dong lai event tap.");
@@ -185,6 +202,7 @@ void OpenKeyReEnableTap(CGEventType reason) {
 +(void)watchdogTick {
     static NSTimeInterval lastFailedAttempt = 0;
     if (!AXIsProcessTrusted()) {
+        [self releaseTapIfPermissionLost]; // thu hoi quyen khong phai luc nao cung bao qua callback
         return; // chua co quyen Tro nang, khong lam gi duoc
     }
     if (!_isInited || eventTap == NULL) {

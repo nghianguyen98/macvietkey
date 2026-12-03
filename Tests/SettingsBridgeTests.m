@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #import "MKVSettingsBridge.h"
 extern int vSwitchKeyStatus, vCheckSpelling, vFixChromiumBrowser, stubSpellingChanged;
+extern int vUseMacro, vQuickEndConsonant, vShowIconOnDock, stubRunOnStartup, stubDockIcon;
 
 static int passed = 0, failed = 0;
 #define CHECK(x) do { if (x) passed++; else { failed++; printf("LOI dong %d: %s\n", __LINE__, #x); } } while (0)
@@ -33,6 +34,14 @@ int main(void) {
         CHECK((unsigned)vSwitchKeyStatus == 0x31008231u && [MKVSettingsBridge.switchKeyName isEqualToString:@"Space"]);
         [MKVSettingsBridge setSwitchKeyFlag:0x200 on:NO];
         CHECK((unsigned)vSwitchKeyStatus == 0x31008031u);
+
+        [MKVSettingsBridge setBool:YES forKey:@"UseMacro"];
+        [MKVSettingsBridge setBool:YES forKey:@"vQuickEndConsonant"];
+        CHECK(vUseMacro == 1 && vQuickEndConsonant == 1);
+        MKVSettingsBridge.runOnStartup = NO;  CHECK(stubRunOnStartup == 0 && !MKVSettingsBridge.runOnStartup);
+        MKVSettingsBridge.showDockIcon = YES; CHECK(stubDockIcon == 1 && vShowIconOnDock == 1);
+        MKVSettingsBridge.grayIcon = YES;     CHECK([d integerForKey:@"GrayIcon"] == 1);
+        MKVSettingsBridge.showWindowOnStartup = YES; CHECK([d integerForKey:@"ShowUIOnStartup"] == 1);
 
         [d removePersistentDomainForName:[[NSProcessInfo processInfo] processName]];
         printf("Cau noi cai dat: %d ca dat, %d ca loi\n", passed, failed);
