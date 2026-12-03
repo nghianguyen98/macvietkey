@@ -3,6 +3,10 @@
 Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
 Giấy phép: **GPL-3.0** (giống bản gốc). Bộ gõ (engine Telex/VNI, bảng mã, gõ tắt) được giữ nguyên.
 
+## Đóng gói
+
+`sh Tools/make-dmg.sh` tạo `dist/MacKeyViet.dmg` (universal, ký ad-hoc, chưa công chứng).
+
 ## Phiên bản 3.4.0: giao diện cài đặt mới (đợt 1)
 
 - Cửa sổ cài đặt viết bằng SwiftUI (`SettingsWindow.swift`): thanh bên, thẻ nhóm, công tắc, tự theo
@@ -83,7 +87,7 @@ Giấy phép: **GPL-3.0** (giống bản gốc). Bộ gõ (engine Telex/VNI, b�
 - Ký "Sign to Run Locally" (ad-hoc), không cần tài khoản Apple Developer. Yêu cầu macOS 13 trở lên.
 
 ## Cách build (cần Xcode)
-1. Giải nén, mở `Sources/OpenKey/macOS/OpenKey.xcodeproj` bằng Xcode.
+1. Mở `Sources/OpenKey/macOS/OpenKey.xcodeproj` bằng Xcode.
 2. Chọn scheme **OpenKey**, đích **My Mac**.
 3. Menu **Product → Archive** (hoặc **Product → Build**, rồi **Product → Show Build Folder in Finder**).
    File tạo ra là `MacKeyViet.app`.

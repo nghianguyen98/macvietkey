@@ -1,7 +1,20 @@
 # MacKeyViet
 
 Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
-Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)). README gốc của OpenKey: [README-OpenKey.md](README-OpenKey.md).
+Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)).
+
+## Tải về và cài
+
+**[Tải MacKeyViet.dmg](https://github.com/nghianguyen98/macvietkey/raw/main/dist/MacKeyViet.dmg)** (chạy trên cả Apple Silicon và Intel)
+
+1. Mở file `.dmg`, kéo **MacKeyViet** vào **Applications**.
+2. Mở MacKeyViet. App chưa được Apple công chứng nên lần đầu macOS sẽ chặn: bấm **Xong**, vào
+   **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, kéo xuống và bấm **Vẫn mở**.
+3. Cấp quyền: **Quyền riêng tư & Bảo mật → Trợ năng**, bật MacKeyViet. App tự khởi động lại.
+4. Nếu đang dùng bộ gõ khác (OpenKey, EVKey…), hãy thoát và bỏ nó khỏi mục đăng nhập.
+
+**Cập nhật từ bản cũ:** thoát app, kéo bản mới đè lên, chạy
+`tccutil reset Accessibility local.mackeyviet.MacKeyViet` trong Terminal rồi cấp lại quyền Trợ năng.
 
 - Phiên bản hiện tại: **3.4.0** (build 52)
 - Yêu cầu: macOS 13 trở lên. Đã dùng trên macOS 27, MacBook M4; build bằng Xcode 27.2
@@ -9,7 +22,7 @@ Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)). README gốc của OpenKey: [
 
 ![Cửa sổ cài đặt (ảnh dựng thử với dữ liệu giả)](Tools/settings-preview.png)
 
-## Build và cài
+## Tự build từ mã nguồn
 
 ```bash
 sh Tools/build.sh
@@ -62,6 +75,7 @@ Chưa có test cho gõ tắt, các bảng mã ngoài Unicode và Simple Telex.
 | `.../ModernKey/MKVSecureInputPolicy.h` | Quy tắc cảnh báo Secure Input |
 | `Tests/` | Test |
 | `Tools/build.sh` | Build Release |
+| `Tools/make-dmg.sh` | Build và đóng gói `dist/MacKeyViet.dmg` |
 | `Tools/make_icon.swift` | Vẽ lại logo (cách dùng ghi ở đầu file) |
 
 ## Việc còn lại
