@@ -1,0 +1,19 @@
+# macOS / Xcode
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Ban sao luu app va cai dat ca nhan
+Backup/
+
+# Ban va cu, chua cap nhat theo cac ban moi
+MacKeyViet-changes.patch
+
+# Workflow build Windows cua OpenKey goc (repo nay khong co ma nguon Windows)
+.github/workflows/msbuild.yml
+
+# Khoa va chung chi
+*.p12
+*.pem

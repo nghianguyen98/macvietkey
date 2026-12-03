@@ -1,0 +1,73 @@
+# MacKeyViet
+
+Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
+Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)). README gốc của OpenKey: [README-OpenKey.md](README-OpenKey.md).
+
+- Phiên bản hiện tại: **3.4.0** (build 52)
+- Yêu cầu: macOS 13 trở lên. Đã dùng trên macOS 27, MacBook M4; build bằng Xcode 27.2
+- Chi tiết thay đổi theo phiên bản: [MACKEYVIET.md](MACKEYVIET.md)
+
+![Cửa sổ cài đặt (ảnh dựng thử với dữ liệu giả)](Tools/settings-preview.png)
+
+## Build và cài
+
+```bash
+sh Tools/build.sh
+```
+
+App nằm ở `Sources/OpenKey/macOS/build/Build/Products/Release/MacKeyViet.app`.
+
+1. Thoát MacKeyViet đang chạy (và OpenKey cũ nếu có).
+2. Chép app vào `/Applications`, rồi mở.
+3. Cấp quyền: **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, thêm và bật MacKeyViet.
+   App tự khởi động lại sau khi được cấp quyền.
+
+### Sau mỗi lần build lại
+
+App ký ad-hoc nên macOS coi mỗi bản build là một app mới. Xóa quyền cũ rồi thêm lại:
+
+```bash
+tccutil reset Accessibility local.mackeyviet.MacKeyViet
+```
+
+## Khi bị lỗi
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Gõ ra nguyên Telex, biểu tượng ô cam ⚠︎ | Một app đang bật Secure Input. Rời ô mật khẩu hoặc đóng app đó. Nếu là `loginwindow`: ⌃⌘Q rồi mở khóa bằng mật khẩu |
+| Đã bật quyền Trợ năng mà app vẫn chờ | Quyền cũ còn lưu chữ ký bản trước: chạy `tccutil reset` ở trên rồi thêm lại |
+| Lặp chữ ở thanh địa chỉ Chrome | Bật "Sửa lỗi gợi ý" và thử "Sửa lỗi trên Chromium (beta)"; nếu vẫn lỗi thử "Gửi từng phím". Không chạy cùng lúc hai bộ gõ |
+| Không thấy biểu tượng trên máy có tai thỏ | Thanh menu quá đầy; ⌘-kéo để sắp xếp. Kiểm tra thêm Cài đặt hệ thống → Thanh menu |
+| Chỉ một app không gõ được tiếng Việt | App đang được nhớ ở chế độ Anh ("Chuyển chế độ thông minh"): đổi lại bằng phím chuyển |
+
+Nhật ký chẩn đoán: `~/Library/Logs/MacKeyViet.log`.
+
+## Test
+
+```bash
+sh Tests/run.sh
+```
+
+Gồm test engine Telex/VNI (có AddressSanitizer), logic cảnh báo Secure Input và cầu nối cài đặt.
+Chưa có test cho gõ tắt, các bảng mã ngoài Unicode và Simple Telex.
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `Sources/OpenKey/engine` | Engine gõ (C++) |
+| `Sources/OpenKey/macOS/ModernKey` | App macOS (ObjC/ObjC++, SwiftUI) |
+| `.../ModernKey/SettingsWindow.swift` | Cửa sổ cài đặt mới |
+| `.../ModernKey/MKVSettingsBridge.*` | Cầu nối SwiftUI với cài đặt và engine |
+| `.../ModernKey/MKVSecureInputPolicy.h` | Quy tắc cảnh báo Secure Input |
+| `Tests/` | Test |
+| `Tools/build.sh` | Build Release |
+| `Tools/make_icon.swift` | Vẽ lại logo (cách dùng ghi ở đầu file) |
+
+## Việc còn lại
+
+- Đợt 2 giao diện: chuyển các trang Gõ tắt, Bảng gõ tắt, Chuyển mã, Hệ thống, Giới thiệu sang SwiftUI
+  (hiện vẫn mở cửa sổ cũ).
+- Đợt 3: trang quản lý chế độ gõ theo ứng dụng, màn hình hướng dẫn cấp quyền lần đầu.
+- Ý tưởng khác: nhập cài đặt từ OpenKey cũ, sao lưu và khôi phục cài đặt.
+- Chưa kiểm chứng trên app thật: cảnh báo và thông báo Secure Input; một số thao tác ở cửa sổ cài đặt mới.
