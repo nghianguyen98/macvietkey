@@ -29,3 +29,24 @@ static inline BOOL MKVIsGoogleEditor(NSString* title, NSString* focusedRole) {
     }
     return NO;
 }
+
+// Word Online (Word tren web) mat chu khi nhan ca cum ky tu trong mot su kien: can "gui tung phim".
+// url: dia chi trang (AXDocument cua cua so), co the nil vi khong phai trinh duyet nao cung cung cap.
+// Nhan nham chi lam gui phim cham hon mot chut, nen dieu kien tieu de co phan rong.
+static inline BOOL MKVIsWordOnline(NSString* title, NSString* url, NSString* focusedRole) {
+    if ([focusedRole isEqualToString:@"AXTextField"] || [focusedRole isEqualToString:@"AXComboBox"]) return NO;
+    NSString* address = url.lowercaseString;
+    if (address) {
+        NSURL* parsed = [NSURL URLWithString:address];
+        NSString* host = parsed.host ?: @"";
+        if ([host isEqualToString:@"word.cloud.microsoft"] || [host hasPrefix:@"word-edit."] || [host hasPrefix:@"word-view."]) return YES;
+        BOOL microsoft = [host hasSuffix:@".sharepoint.com"] || [host isEqualToString:@"onedrive.live.com"] ||
+                         [host hasSuffix:@".officeapps.live.com"] || [host hasSuffix:@".office.com"] || [host hasSuffix:@".cloud.microsoft"];
+        if (microsoft && ([address containsString:@"/:w:/"] || [address containsString:@".docx"] || [address containsString:@"wordeditorframe"])) return YES;
+    }
+    // (khong loai theo " - Google " vi moi tieu de cua Chrome deu co " - Google Chrome")
+    if (title == nil || MKVIsGoogleEditor(title, nil)) return NO;
+    if ([title.lowercaseString containsString:@".docx"] || [title containsString:@"Microsoft Word"] || [title containsString:@"Word for the web"]) return YES;
+    // "Ten tai lieu - Word" (co the kem ten trinh duyet phia sau)
+    return [title hasSuffix:@" - Word"] || [title containsString:@" - Word - "] || [title containsString:@" - Word – "];
+}

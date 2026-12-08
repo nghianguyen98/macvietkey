@@ -16,7 +16,7 @@ Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)).
 **Cập nhật từ bản cũ:** thoát app, kéo bản mới đè lên, chạy
 `tccutil reset Accessibility local.mackeyviet.MacKeyViet` trong Terminal rồi cấp lại quyền Trợ năng.
 
-- Phiên bản hiện tại: **3.5.2** (build 56)
+- Phiên bản hiện tại: **3.5.3** (build 57)
 - Yêu cầu: macOS 13 trở lên. Đã dùng trên macOS 27, MacBook M4; build bằng Xcode 27.2
 - Chi tiết thay đổi theo phiên bản: [MACKEYVIET.md](MACKEYVIET.md)
 

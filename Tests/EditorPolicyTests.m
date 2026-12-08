@@ -20,7 +20,19 @@ int main(void) {
         CHECK(!MKVIsGoogleEditor(@"Google Docs là gì? - Google Search", @"AXTextArea"));
         CHECK(!MKVIsGoogleEditor(nil, nil));
 
-        printf("Nhan dien Google Docs: %d ca dat, %d ca loi\n", passed, failed);
+        // Word Online
+        CHECK(MKVIsWordOnline(@"Don xin.docx - Google Chrome", nil, nil));
+        CHECK(MKVIsWordOnline(@"Document - Word - Google Chrome – Nghĩa", nil, @"AXTextArea"));
+        CHECK(MKVIsWordOnline(@"Tai lieu", @"https://abc.sharepoint.com/:w:/r/sites/x", nil));
+        CHECK(MKVIsWordOnline(@"Tai lieu", @"https://word.cloud.microsoft/open/onedrive/", nil));
+        CHECK(MKVIsWordOnline(@"Tai lieu", @"https://onedrive.live.com/edit.aspx?file=a.docx", @"AXWebArea"));
+        CHECK(!MKVIsWordOnline(@"Don xin.docx - Google Docs - Google Chrome", nil, nil));    // da xu ly o nhanh Google Docs
+        CHECK(!MKVIsWordOnline(@"Don xin.docx", nil, @"AXTextField"));                        // thanh dia chi
+        CHECK(!MKVIsWordOnline(@"Word of the day - Google Chrome", @"https://example.com/word", nil));
+        CHECK(!MKVIsWordOnline(@"Trang chu", @"https://abc.sharepoint.com/sites/x", nil));
+        CHECK(!MKVIsWordOnline(nil, nil, nil));
+
+        printf("Nhan dien Google Docs va Word Online: %d ca dat, %d ca loi\n", passed, failed);
     }
     return failed ? 1 : 0;
 }

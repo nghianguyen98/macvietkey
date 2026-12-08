@@ -234,6 +234,7 @@ extern "C" {
     // Hoi tieu de cua so qua Accessibility tren hang doi rieng, ham bat phim chi doc ket qua da luu,
     // de trinh duyet tra loi cham khong lam event tap bi timeout.
     static std::atomic<bool> _mkvInGoogleEditor(false);
+    static std::atomic<bool> _mkvInWordOnline(false);   // tu "gui tung phim"
 
     static NSString* MKVCopyAXString(AXUIElementRef element, CFStringRef attribute) {
         CFTypeRef value = NULL;
@@ -258,6 +259,7 @@ extern "C" {
         NSRunningApplication* app = [[NSWorkspace sharedWorkspace] frontmostApplication];
         if (!MKVIsBrowserBundle(app.bundleIdentifier)) {
             _mkvInGoogleEditor = false;
+            _mkvInWordOnline = false;
             return;
         }
         if (busy.exchange(true)) return;
@@ -267,9 +269,11 @@ extern "C" {
             AXUIElementSetMessagingTimeout(axApp, 0.25);
             NSString* title = nil;
             NSString* role = nil;
+            NSString* url = nil;
             AXUIElementRef window = MKVCopyAXElement(axApp, kAXFocusedWindowAttribute);
             if (window) {
                 title = MKVCopyAXString(window, kAXTitleAttribute);
+                url = MKVCopyAXString(window, kAXDocumentAttribute);
                 CFRelease(window);
             }
             AXUIElementRef focused = MKVCopyAXElement(axApp, kAXFocusedUIElementAttribute);
@@ -281,6 +285,10 @@ extern "C" {
             bool editor = MKVIsGoogleEditor(title, role);
             if (_mkvInGoogleEditor.exchange(editor) != editor) {
                 MKVLog(@"Google Docs/Slides: %@ (o nhap: %@).", editor ? @"bat che do xoa thuong" : @"tat", role ?: @"khong ro");
+            }
+            bool word = MKVIsWordOnline(title, url, role);
+            if (_mkvInWordOnline.exchange(word) != word) {
+                MKVLog(@"Word Online: %@ (o nhap: %@).", word ? @"tu gui tung phim" : @"tat", role ?: @"khong ro");
             }
             busy = false;
         });
@@ -656,7 +664,7 @@ extern "C" {
             }
         }
         //send real data
-        if (!vSendKeyStepByStep) {
+        if (!vSendKeyStepByStep && !_mkvInWordOnline) {
             SendNewCharString(true);
         } else {
             for (int i = 0; i < pData->macroData.size(); i++) {
@@ -867,7 +875,7 @@ extern "C" {
                 }
                 
                 //send new character
-                if (!vSendKeyStepByStep) {
+                if (!vSendKeyStepByStep && !_mkvInWordOnline) {
                     SendNewCharString();
                 } else {
                     if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
