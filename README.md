@@ -5,7 +5,7 @@ Giấy phép **GPL-3.0** (xem [LICENSE](LICENSE)).
 
 ## Tải về và cài
 
-**[Tải MacKeyViet.dmg](https://github.com/nghianguyen98/macvietkey/raw/main/dist/MacKeyViet.dmg)** (chạy trên cả Apple Silicon và Intel)
+**[Tải MacKeyViet.dmg](https://github.com/nghianguyen98/macvietkey/releases/latest/download/MacKeyViet.dmg)** (chạy trên cả Apple Silicon và Intel) · [Các bản phát hành](https://github.com/nghianguyen98/macvietkey/releases)
 
 1. Mở file `.dmg`, kéo **MacKeyViet** vào **Applications**.
 2. Mở MacKeyViet. App chưa được Apple công chứng nên lần đầu macOS sẽ chặn: bấm **Xong**, vào
