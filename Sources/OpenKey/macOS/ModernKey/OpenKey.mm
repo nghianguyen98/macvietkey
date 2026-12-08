@@ -9,6 +9,8 @@
 #import <Carbon/Carbon.h>
 #import <Foundation/Foundation.h>
 #import "Engine.h"
+#import "MKVEditorPolicy.h"
+#include <atomic>
 #import "AppDelegate.h"
 #import "ViewController.h"
 #import "OpenKeyManager.h"
@@ -228,8 +230,65 @@ extern "C" {
         return false;
     }
 
+    // MacKeyViet: Google Docs bo sot phim xoa khi bi chen "ky tu rong" (gay lap chu, vd "daiai").
+    // Hoi tieu de cua so qua Accessibility tren hang doi rieng, ham bat phim chi doc ket qua da luu,
+    // de trinh duyet tra loi cham khong lam event tap bi timeout.
+    static std::atomic<bool> _mkvInGoogleEditor(false);
+
+    static NSString* MKVCopyAXString(AXUIElementRef element, CFStringRef attribute) {
+        CFTypeRef value = NULL;
+        if (AXUIElementCopyAttributeValue(element, attribute, &value) != kAXErrorSuccess || value == NULL) return nil;
+        id object = CFBridgingRelease(value);
+        return [object isKindOfClass:[NSString class]] ? object : nil;
+    }
+
+    static AXUIElementRef MKVCopyAXElement(AXUIElementRef element, CFStringRef attribute) {
+        CFTypeRef value = NULL;
+        if (AXUIElementCopyAttributeValue(element, attribute, &value) != kAXErrorSuccess || value == NULL) return NULL;
+        if (CFGetTypeID(value) != AXUIElementGetTypeID()) { CFRelease(value); return NULL; }
+        return (AXUIElementRef)value;
+    }
+
+    static void MKVRefreshGoogleEditor(void) {
+        static dispatch_queue_t queue;
+        static dispatch_once_t once;
+        static std::atomic<bool> busy(false);
+        dispatch_once(&once, ^{ queue = dispatch_queue_create("mkv.editor", DISPATCH_QUEUE_SERIAL); });
+
+        NSRunningApplication* app = [[NSWorkspace sharedWorkspace] frontmostApplication];
+        if (!MKVIsBrowserBundle(app.bundleIdentifier)) {
+            _mkvInGoogleEditor = false;
+            return;
+        }
+        if (busy.exchange(true)) return;
+        pid_t pid = app.processIdentifier;
+        dispatch_async(queue, ^{
+            AXUIElementRef axApp = AXUIElementCreateApplication(pid);
+            AXUIElementSetMessagingTimeout(axApp, 0.25);
+            NSString* title = nil;
+            NSString* role = nil;
+            AXUIElementRef window = MKVCopyAXElement(axApp, kAXFocusedWindowAttribute);
+            if (window) {
+                title = MKVCopyAXString(window, kAXTitleAttribute);
+                CFRelease(window);
+            }
+            AXUIElementRef focused = MKVCopyAXElement(axApp, kAXFocusedUIElementAttribute);
+            if (focused) {
+                role = MKVCopyAXString(focused, kAXRoleAttribute);
+                CFRelease(focused);
+            }
+            CFRelease(axApp);
+            bool editor = MKVIsGoogleEditor(title, role);
+            if (_mkvInGoogleEditor.exchange(editor) != editor) {
+                MKVLog(@"Google Docs/Slides: %@ (o nhap: %@).", editor ? @"bat che do xoa thuong" : @"tat", role ?: @"khong ro");
+            }
+            busy = false;
+        });
+    }
+
     BOOL shouldUseRecommendWorkaround(NSString* topApp) {
         if (!vFixRecommendBrowser) return false;
+        if (_mkvInGoogleEditor) return false;
         if (isSpotlightVisible()) return false;
         if (topApp == nil) return true;
         return ![_recommendWorkaroundDisabledApp containsObject:topApp];
@@ -750,6 +809,7 @@ extern "C" {
         
         //handle keyboard
         if (type == kCGEventKeyDown) {
+            MKVRefreshGoogleEditor();
             //send event signal to Engine
             vKeyHandleEvent(vKeyEvent::Keyboard,
                             vKeyEventState::KeyDown,

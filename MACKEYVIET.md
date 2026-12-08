@@ -3,6 +3,11 @@
 Bộ gõ tiếng Việt cho macOS, phát triển từ [OpenKey](https://github.com/tuyenvm/OpenKey) của Mai Vũ Tuyên.
 Giấy phép: **GPL-3.0** (giống bản gốc). Bộ gõ (engine Telex/VNI, bảng mã, gõ tắt) được giữ nguyên.
 
+## Phiên bản 3.5.2
+
+- Sửa lặp chữ trong Google Docs/Slides (ví dụ "daiài"): app nhận ra tab qua tiêu đề cửa sổ và chỉ dùng phím
+  xóa thường, không chèn "ký tự rỗng". Thanh địa chỉ và trang khác giữ nguyên. Nhật ký ghi khi bật/tắt chế độ này.
+
 ## Phiên bản 3.5.1
 
 - Khi quyền Trợ năng bị thu hồi lúc app đang chạy, app gỡ event tap và hiện lại hướng dẫn cấp quyền,

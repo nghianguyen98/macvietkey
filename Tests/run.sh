@@ -23,3 +23,5 @@ clang -fobjc-arc -g -Wno-incomplete-implementation -I"$APPSRC" "$APPSRC/MKVSetti
 clang -fobjc-arc -g -Wno-deprecated-declarations -I"$APPSRC" "$APPSRC/OpenKeyManager.m" "$ROOT/Tests/PermissionTests.m" \
     -framework Cocoa -framework ApplicationServices -o "$OUT/mkv_permission_tests"
 CFFIXED_USER_HOME="$OUT/home" sh -c 'mkdir -p "$CFFIXED_USER_HOME/Library/Logs" && "$0"' "$OUT/mkv_permission_tests"
+clang -fobjc-arc -g -I"$APPSRC" "$ROOT/Tests/EditorPolicyTests.m" -framework Foundation -o "$OUT/mkv_editor_tests"
+"$OUT/mkv_editor_tests"
